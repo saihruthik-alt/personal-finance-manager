@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - SmartFinance{% endblock %}
+
+{% block page_title %}Financial Dashboard Overview{% endblock %}
+{% block page_subtitle %}Here is your current financial standing at a glance.{% endblock %}
+
+{% block content %}
+<!-- KPI Metrics Row -->
+<div class="card-grid-3">
+    <!-- Card 1: Balance -->
+    <div class="card kpi-card">
+        <span class="kpi-title">💰 Overall Balance</span>
+        <span class="kpi-val {% if overall.balance >= 0 %}success{% else %}danger{% endif %}">
+            ${{ "{:,.2f}".format(overall.balance) }}
+        </span>
+    </div>
+    
+    <!-- Card 2: Income -->
+    <div class="card kpi-card">
+        <span class="kpi-title">📥 Month Income</span>
+        <span class="kpi-val success">
+            ${{ "{:,.2f}".format(monthly.income) }}
+        </span>
+    </div>
+    
+    <!-- Card 3: Expenses -->
+    <div class="card kpi-card">
+        <span class="kpi-title">📤 Month Expenses</span>
+        <span class="kpi-val danger">
+            ${{ "{:,.2f}".format(monthly.expense) }}
+        </span>
+    </div>
+</div>
+
+<!-- Split Grid details -->
+<div class="card-grid-2">
+    <!-- Left Column: Recent Transactions -->
+    <div class="card">
+        <div class="card-header-row">
+            <h2 class="card-title">📝 Recent Transactions</h2>
+            <a href="{{ url_for('transactions') }}" class="btn btn-primary btn-sm">View All</a>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th style="text-align: right;">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if not recent_transactions %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 40px 0;">
+                                No transactions logged yet. Click 'Transactions' to start.
+                            </td>
+                        </tr>
+                    {% else %}
+                        {% for tx in recent_transactions %}
+                            <tr>
+                                <td>{{ tx.date }}</td>
+                                <td><span class="badge">{{ tx.category }}</span></td>
+                                <td style="color: var(--text-muted);">{{ tx.description or '-' }}</td>
+                                <td style="text-align: right; font-weight: 700; color: {% if tx.type == 'Income' %}var(--color-success){% else %}var(--color-danger){% endif %};">
+                                    {% if tx.type == 'Income' %}+{% else %}-{% endif %}${{ "{:,.2f}".format(tx.amount) }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Right Column: Alerts & Savings Stack -->
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        <!-- Active Budget Warnings -->
+        <div class="card">
+            <h2 class="card-title" style="margin-bottom: 16px;">🛡️ Active Budget Alerts</h2>
+            {% if not alerts %}
+                <div class="alert alert-success" style="margin-bottom: 0;">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>All category budgets are in healthy standing this month!</span>
+                </div>
+            {% else %}
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    {% for alert in alerts %}
+                        <div class="alert {% if alert.status == 'Exceeded' %}alert-danger{% else %}alert-warning{% endif %}" style="margin-bottom: 0;">
+                            <i class="fa-solid {% if alert.status == 'Exceeded' %}fa-triangle-exclamation{% else %}fa-circle-exclamation{% endif %}"></i>
+                            <span>{{ alert.message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Savings Goals tracker -->
+        <div class="card">
+            <div class="card-header-row">
+                <h2 class="card-title">🎯 Savings Progression</h2>
+                <a href="{{ url_for('savings') }}" class="btn btn-primary btn-sm">Manage Goals</a>
+            </div>
+            
+            {% if not savings_goals %}
+                <p style="text-align: center; color: var(--text-muted); padding: 20px 0; font-size: 13px;">
+                    No active savings goals defined yet. Create your first goal to track progress!
+                </p>
+            {% else %}
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    {% for goal in savings_goals %}
+                        <div>
+                            <div class="card-header-row" style="margin-bottom: 4px;">
+                                <span style="font-size: 13px; font-weight: 600;">🎯 {{ goal.name }}</span>
+                                <span style="font-size: 12px; color: var(--text-muted);">
+                                    ${{ "{:,.2f}".format(goal.current_amount) }} / ${{ "{:,.2f}".format(goal.target_amount) }} ({{ "{:.1f}".format(goal.percentage) }}%)
+                                </span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar-fill success" style="width: {{ goal.percentage }}%;"></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

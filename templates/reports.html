@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - SmartFinance{% endblock %}
+
+{% block page_title %}Reports & Analytics{% endblock %}
+{% block page_subtitle %}Interactive visual analytics comparing your cashflow profiles and category expense spreads.{% endblock %}
+
+{% block head %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<!-- Filter Toolbar Panel -->
+<div class="toolbar-filters">
+    <div style="display: flex; align-items: center; gap: 8px;">
+        <label for="filter-month" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">Month</label>
+        <select id="filter-month" style="height: 36px; padding: 4px 10px;">
+            {% for m in months %}
+                <option value="{{ m }}" {% if m == selected_month %}selected{% endif %}>{{ m }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <div style="display: flex; align-items: center; gap: 8px;">
+        <label for="filter-year" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">Year</label>
+        <select id="filter-year" style="height: 36px; padding: 4px 10px;">
+            {% for y in years %}
+                <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <button id="btn-load-report" class="btn btn-primary btn-sm" style="height: 36px;">
+        <i class="fa-solid fa-arrows-rotate"></i> Load Data
+    </button>
+    
+    <button id="btn-export-pdf" class="btn btn-success btn-sm" style="height: 36px; margin-left: auto;">
+        <i class="fa-solid fa-file-pdf"></i> Export PDF Statement
+    </button>
+</div>
+
+<!-- Placeholder error messages or chart containers -->
+<div id="no-data-msg" class="card" style="display: none; text-align: center; padding: 60px 20px; margin-bottom: 24px;">
+    <h3 style="font-size: 16px; color: var(--text-muted); font-weight: 600;">
+        ⚠️ No transaction entries registered for this monthly statement.
+    </h3>
+    <p style="font-size: 13px; color: var(--text-dark); margin-top: 4px;">
+        Log transaction entries inside the Transactions tab to generate graphical insights.
+    </p>
+</div>
+
+<div class="charts-wrapper" id="charts-pane">
+    <!-- Chart Box 1: Pie Distribution -->
+    <div class="chart-box">
+        <h3>🍕 Expense Category Breakdown</h3>
+        <div class="chart-canvas-container">
+            <canvas id="chart-pie"></canvas>
+        </div>
+    </div>
+    
+    <!-- Chart Box 2: Bar Comparison -->
+    <div class="chart-box">
+        <h3>📊 Monthly Cashflow Comparison</h3>
+        <div class="chart-canvas-container">
+            <canvas id="chart-bar"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Chart.js configuration handlers -->
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

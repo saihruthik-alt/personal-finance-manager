@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Transactions - SmartFinance{% endblock %}
+
+{% block page_title %}Transaction Ledger{% endblock %}
+{% block page_subtitle %}Record your daily income and expenditures to keep your ledger balanced.{% endblock %}
+
+{% block content %}
+<div class="card-grid-2">
+    <!-- Left Pane: Add transaction form -->
+    <div class="card" style="height: fit-content;">
+        <h2 class="card-title" style="margin-bottom: 20px;">➕ Record Transaction</h2>
+        
+        {% if error %}
+            <div class="alert alert-danger">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>{{ error }}</span>
+            </div>
+        {% endif %}
+        
+        {% if success %}
+            <div class="alert alert-success">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>{{ success }}</span>
+            </div>
+        {% endif %}
+        
+        <form action="{{ url_for('transactions') }}" method="POST">
+            <div class="form-group">
+                <label for="tx-type">Transaction Type</label>
+                <select id="tx-type" name="type" required>
+                    <option value="Expense" selected>📤 Expense</option>
+                    <option value="Income">📥 Income</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="tx-amount">Amount ($)</label>
+                <input type="number" id="tx-amount" name="amount" step="0.01" min="0.01" placeholder="Enter amount" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="tx-category">Category</label>
+                <select id="tx-category" name="category" required>
+                    {% for cat in categories %}
+                        <option value="{{ cat }}">{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="tx-date">Date</label>
+                <input type="date" id="tx-date" name="date" value="{{ today }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="tx-description">Description</label>
+                <input type="text" id="tx-description" name="description" placeholder="Optional description">
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">➕ Add Entry</button>
+        </form>
+    </div>
+    
+    <!-- Right Pane: Transactions History Ledger -->
+    <div class="card">
+        <h2 class="card-title" style="margin-bottom: 20px;">📜 Ledger Log</h2>
+        
+        <div class="table-responsive" style="max-height: 480px; overflow-y: auto;">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th style="text-align: right;">Amount</th>
+                        <th style="text-align: center; width: 60px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if not transactions %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 40px 0;">
+                                No records found. Try adding a transaction.
+                            </td>
+                        </tr>
+                    {% else %}
+                        {% for tx in transactions %}
+                            <tr>
+                                <td>{{ tx.date }}</td>
+                                <td>
+                                    <span style="font-weight: 600; color: {% if tx.type == 'Income' %}var(--color-success){% else %}var(--color-danger){% endif %};">
+                                        {% if tx.type == 'Income' %}IN{% else %}OUT{% endif %}
+                                    </span>
+                                </td>
+                                <td>{{ tx.category }}</td>
+                                <td style="color: var(--text-muted);">{{ tx.description or '-' }}</td>
+                                <td style="text-align: right; font-weight: 700; color: {% if tx.type == 'Income' %}var(--color-success){% else %}var(--color-danger){% endif %};">
+                                    {% if tx.type == 'Income' %}+{% else %}-{% endif %}${{ "{:,.2f}".format(tx.amount) }}
+                                </td>
+                                <td style="text-align: center;">
+                                    <form action="{{ url_for('delete_transaction', tx_id=tx.id) }}" method="POST" style="margin: 0;" onsubmit="return confirm('Are you sure you want to delete this record?');">
+                                        <button type="submit" class="btn btn-danger btn-sm" style="padding: 4px 8px; border-radius: 4px;">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

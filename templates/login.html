@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartFinance - Sign In</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Special layout parameters for login window specifically */
+        body {
+            background: radial-gradient(circle at top right, #1E1B4B 0%, #0F172A 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="login-header">
+            <h1 class="logo-text">💰 SmartFinance</h1>
+            <p>Personal Finance & Portfolio Manager</p>
+        </div>
+        
+        <!-- Toggle Tabs -->
+        <div class="login-tabs">
+            <button id="tab-login" class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+            <button id="tab-register" class="tab-btn" onclick="switchTab('register')">Create Account</button>
+        </div>
+        
+        <!-- Form Feedback Messages -->
+        {% if error %}
+            <div class="alert alert-danger">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>{{ error }}</span>
+            </div>
+        {% endif %}
+        
+        {% if success %}
+            <div class="alert alert-success">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>{{ success }}</span>
+            </div>
+        {% endif %}
+        
+        <!-- Login Form -->
+        <form id="form-login" action="{{ url_for('login') }}" method="POST" class="auth-form active">
+            <input type="hidden" name="action" value="login">
+            
+            <div class="form-group">
+                <label for="login-username">Username</label>
+                <input type="text" id="login-username" name="username" placeholder="Enter username" required autocomplete="username">
+            </div>
+            
+            <div class="form-group">
+                <label for="login-password">Password</label>
+                <input type="password" id="login-password" name="password" placeholder="Enter password" required autocomplete="current-password">
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+        </form>
+        
+        <!-- Registration Form -->
+        <form id="form-register" action="{{ url_for('login') }}" method="POST" class="auth-form">
+            <input type="hidden" name="action" value="register">
+            
+            <div class="form-group">
+                <label for="register-username">Username</label>
+                <input type="text" id="register-username" name="username" placeholder="Min. 3 characters" required autocomplete="username">
+            </div>
+            
+            <div class="form-group">
+                <label for="register-password">Password</label>
+                <input type="password" id="register-password" name="password" placeholder="Min. 6 characters" required autocomplete="new-password">
+            </div>
+            
+            <button type="submit" class="btn btn-accent btn-block">Create Account</button>
+        </form>
+    </div>
+
+    <script>
+        function switchTab(mode) {
+            const loginTab = document.getElementById('tab-login');
+            const registerTab = document.getElementById('tab-register');
+            const loginForm = document.getElementById('form-login');
+            const registerForm = document.getElementById('form-register');
+            
+            // Remove error/success alert tags if tab is clicked
+            document.querySelectorAll('.alert').forEach(el => el.remove());
+            
+            if (mode === 'login') {
+                loginTab.classList.add('active');
+                registerTab.classList.remove('active');
+                loginForm.classList.add('active');
+                registerForm.classList.remove('active');
+            } else {
+                loginTab.classList.remove('active');
+                registerTab.classList.add('active');
+                loginForm.classList.remove('active');
+                registerForm.classList.add('active');
+            }
+        }
+        
+        // Auto-switch tabs if previous operation was register warning or success
+        {% if success %}
+            switchTab('login');
+        {% endif %}
+    </script>
+</body>
+</html>

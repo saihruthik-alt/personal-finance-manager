@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Budgets - SmartFinance{% endblock %}
+
+{% block page_title %}Category Budgets & Alerts{% endblock %}
+{% block page_subtitle %}Set monthly limits to contain your spending and trigger visual warning alerts.{% endblock %}
+
+{% block content %}
+<div class="card-grid-2">
+    <!-- Left Pane: Set Budget -->
+    <div class="card" style="height: fit-content;">
+        <h2 class="card-title" style="margin-bottom: 20px;">🛡️ Configure Limit</h2>
+        
+        {% if error %}
+            <div class="alert alert-danger">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>{{ error }}</span>
+            </div>
+        {% endif %}
+        
+        {% if success %}
+            <div class="alert alert-success">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>{{ success }}</span>
+            </div>
+        {% endif %}
+        
+        <form action="{{ url_for('budgets') }}" method="POST">
+            <div class="form-group">
+                <label for="budget-category">Spending Category</label>
+                <select id="budget-category" name="category" required>
+                    {% for cat in categories %}
+                        <option value="{{ cat }}">{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="budget-amount">Monthly Limit ($)</label>
+                <input type="number" id="budget-amount" name="amount" step="0.01" min="0.01" placeholder="e.g. 500.00" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">🛡️ Set Budget Limit</button>
+        </form>
+    </div>
+    
+    <!-- Right Pane: Active Budgets Tracker List -->
+    <div class="card">
+        <h2 class="card-title" style="margin-bottom: 20px;">📊 Active Budget Progress</h2>
+        
+        {% if not budgets %}
+            <p style="text-align: center; color: var(--text-muted); padding: 40px 0; font-size: 13px;">
+                No category budgets configured yet. Create one on the left to track progress.
+            </p>
+        {% else %}
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                {% for b in budgets %}
+                    <div style="background-color: rgba(15, 23, 42, 0.4); border: 1px solid var(--border-color); padding: 16px; border-radius: 12px;">
+                        <div class="card-header-row" style="margin-bottom: 4px;">
+                            <span style="font-weight: 700; font-size: 14px; color: white;">
+                                {{ b.category }} <span style="font-weight: normal; color: var(--text-muted); font-size: 12px;">(Limit: ${{ "{:,.2f}".format(b.amount) }})</span>
+                            </span>
+                            <span style="font-size: 13px; font-weight: 600; color: var(--text-main);">
+                                ${{ "{:,.2f}".format(b.spent) }} spent
+                            </span>
+                        </div>
+                        
+                        <!-- Dynamic Progress Bar -->
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill {{ b.status }}" style="width: {{ b.percentage }}%;"></div>
+                        </div>
+                        
+                        <div class="card-header-row" style="margin-top: 8px; margin-bottom: 0;">
+                            <span style="font-size: 11px; font-weight: 600; color: {% if b.status == 'danger' %}var(--color-danger){% elif b.status == 'warning' %}var(--color-warning){% else %}var(--color-success){% endif %};">
+                                {% if b.status == 'danger' %}
+                                    ⚠️ Exceeded by ${{ "{:,.2f}".format(b.spent - b.amount) }}
+                                {% elif b.status == 'warning' %}
+                                    ⚠️ Caution: 85%+ used (${{ "{:,.2f}".format(b.amount - b.spent) }} left)
+                                {% else %}
+                                    ✅ Safe: ${{ "{:,.2f}".format(b.amount - b.spent) }} left
+                                {% endif %}
+                            </span>
+                            
+                            <form action="{{ url_for('delete_budget', budget_id=b.id) }}" method="POST" style="margin: 0;" onsubmit="return confirm('Delete this category budget limit?');">
+                                <button type="submit" class="btn btn-danger btn-sm" style="padding: 2px 8px; font-size: 11px;">
+                                    <i class="fa-solid fa-trash-can" style="margin-right: 4px;"></i> Remove
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Savings Goals - SmartFinance{% endblock %}
+
+{% block page_title %}Savings Target Tracker{% endblock %}
+{% block page_subtitle %}Set milestones (like trips or purchasing equipment) and track your saving pace over time.{% endblock %}
+
+{% block content %}
+<div class="card-grid-2">
+    <!-- Left Pane: Create Savings Goal -->
+    <div class="card" style="height: fit-content;">
+        <h2 class="card-title" style="margin-bottom: 20px;">🎯 Add Savings Goal</h2>
+        
+        {% if error %}
+            <div class="alert alert-danger">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>{{ error }}</span>
+            </div>
+        {% endif %}
+        
+        {% if success %}
+            <div class="alert alert-success">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>{{ success }}</span>
+            </div>
+        {% endif %}
+        
+        <form action="{{ url_for('savings') }}" method="POST">
+            <input type="hidden" name="action" value="create">
+            
+            <div class="form-group">
+                <label for="goal-name">Goal Name</label>
+                <input type="text" id="goal-name" name="name" placeholder="e.g. New Laptop, Travel Fund" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="goal-target">Target Amount ($)</label>
+                <input type="number" id="goal-target" name="target_amount" step="0.01" min="0.01" placeholder="e.g. 1500.00" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="goal-date">Target Completion Date</label>
+                <input type="date" id="goal-date" name="target_date" value="{{ default_date }}" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">🎯 Define Savings Goal</button>
+        </form>
+    </div>
+    
+    <!-- Right Pane: Savings Targets List -->
+    <div class="card">
+        <h2 class="card-title" style="margin-bottom: 20px;">📈 Savings Progress Tracker</h2>
+        
+        {% if not goals %}
+            <p style="text-align: center; color: var(--text-muted); padding: 40px 0; font-size: 13px;">
+                No savings goals configured yet. Set a target on the left to begin!
+            </p>
+        {% else %}
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                {% for g in goals %}
+                    <div style="background-color: rgba(15, 23, 42, 0.4); border: 1px solid var(--border-color); padding: 20px; border-radius: 12px; display: flex; flex-direction: column; gap: 12px;">
+                        
+                        <div class="card-header-row" style="margin-bottom: 0;">
+                            <div>
+                                <span style="font-weight: 700; font-size: 15px; color: white;">🎯 {{ g.name }}</span>
+                                <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
+                                    Target Date: {{ g.target_date }}
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="font-weight: 700; font-size: 14px; color: var(--color-success);">
+                                    ${{ "{:,.2f}".format(g.current_amount) }}
+                                </span>
+                                <span style="font-size: 12px; color: var(--text-muted);">
+                                    / ${{ "{:,.2f}".format(g.target_amount) }}
+                                </span>
+                                <div style="font-size: 11px; font-weight: 600; color: var(--color-primary); margin-top: 2px;">
+                                    {{ "{:.1f}".format(g.percentage) }}% completed
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Progress Slider -->
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill success" style="width: {{ g.percentage }}%;"></div>
+                        </div>
+                        
+                        <!-- Inline Deposit / Withdraw Form -->
+                        <div class="card-header-row" style="margin-bottom: 0; align-items: center;">
+                            <form action="{{ url_for('savings') }}" method="POST" class="deposit-inline-form">
+                                <input type="hidden" name="action" value="deposit">
+                                <input type="hidden" name="goal_id" value="{{ g.id }}">
+                                
+                                <input type="number" name="amount" step="0.01" min="0.01" placeholder="$$" required style="width: 80px; height: 32px; padding: 4px 8px; font-size: 13px;">
+                                
+                                <button type="submit" name="operation" value="add" class="btn btn-success btn-sm" style="height: 32px; padding: 6px 12px; border-radius: 6px;">
+                                    ➕ Save
+                                </button>
+                                <button type="submit" name="operation" value="withdraw" class="btn btn-danger btn-sm" style="height: 32px; padding: 6px 12px; border-radius: 6px;">
+                                    ➖ Withdraw
+                                </button>
+                            </form>
+                            
+                            <form action="{{ url_for('delete_savings_goal', goal_id=g.id) }}" method="POST" style="margin: 0;" onsubmit="return confirm('Delete this savings goal?');">
+                                <button type="submit" class="btn btn-danger btn-sm" style="height: 32px; padding: 6px 10px; border-radius: 6px;">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                        
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

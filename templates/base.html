@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SmartFinance - Personal Finance Manager{% endblock %}</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icon Suite -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <!-- Custom Style System -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation Menu -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-emoji">💰</span>
+                    <span class="logo-text">AGY Finance</span>
+                </div>
+                <div class="user-profile">
+                    <span class="user-welcome">Welcome back,</span>
+                    <span class="user-name">{{ session['user']['username'] }}</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.path == url_for('dashboard') %}active{% endif %}">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('transactions') }}" class="nav-item {% if request.path == url_for('transactions') %}active{% endif %}">
+                    <i class="fa-solid fa-receipt"></i>
+                    <span>Transactions</span>
+                </a>
+                <a href="{{ url_for('budgets') }}" class="nav-item {% if request.path == url_for('budgets') %}active{% endif %}">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Budgets & Alerts</span>
+                </a>
+                <a href="{{ url_for('savings') }}" class="nav-item {% if request.path == url_for('savings') %}active{% endif %}">
+                    <i class="fa-solid fa-bullseye"></i>
+                    <span>Savings Goals</span>
+                </a>
+                <a href="{{ url_for('reports') }}" class="nav-item {% if request.path == url_for('reports') %}active{% endif %}">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Reports & Charts</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <a href="{{ url_for('logout') }}" class="btn-logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Log Out</span>
+                </a>
+            </div>
+        </aside>
+        
+        <!-- Main Panel Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <div class="header-title-area">
+                    <h1>{% block page_title %}{% endblock %}</h1>
+                    <p class="header-subtitle">{% block page_subtitle %}{% endblock %}</p>
+                </div>
+                <div class="header-date">
+                    <i class="fa-regular fa-calendar-days"></i>
+                    <span>{{ now.strftime('%A, %b %d, %Y') }}</span>
+                </div>
+            </header>
+            
+            <section class="content-body">
+                {% block content %}
+                {% endblock %}
+            </section>
+        </main>
+    </div>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
